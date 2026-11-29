@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p dist && cp ./*.html ./*.css dist/ && cp dist/deepseek_html_20261129_2d8847.html dist/index.html"
+  publish = "dist"
