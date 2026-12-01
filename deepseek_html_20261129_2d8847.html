@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#0A0A0A">
 <meta name="description" content="Treino Caio v17 — Força + Futebol. 16 semanas. A sessão não cancela.">
 <title>TREINO CAIO v17 · FORÇA + FUTEBOL</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino Caio">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -227,7 +234,8 @@ td strong{color:var(--crimson);font-weight:500}
 .btn-secondary:active{transform:scale(0.97);border-color:var(--crimson);color:var(--crimson)}
 .btn-full{width:100%}
 .timer-overlay{position:fixed;left:0;right:0;bottom:calc(80px + var(--safe-bottom));z-index:var(--z-timer);background:rgba(20,20,20,0.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:2px solid var(--crimson);padding:var(--space-md);transform:translateY(120%);transition:transform var(--transition-medium);box-shadow:0 -8px 32px rgba(0,0,0,0.6)}
-.timer-overlay.active{transform:translateY(0)}
+.timer-overlay:not(.active){transform:translateY(calc(100% + 120px + var(--safe-bottom)));visibility:hidden;pointer-events:none;transition:transform var(--transition-medium),visibility 0s linear 0.3s}
+.timer-overlay.active{transform:translateY(0);visibility:visible}
 .timer-overlay.rest{border-top-color:var(--bone-dim)}
 .tmr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-sm)}
 .tmr-mode-badge{font-family:var(--font-mono);font-size:0.65rem;color:var(--crimson);letter-spacing:0.15em;text-transform:uppercase;padding:4px 10px;background:rgba(196,30,58,0.12);border-radius:var(--radius-full)}
@@ -329,6 +337,40 @@ td strong{color:var(--crimson);font-weight:500}
   .toast{bottom:var(--space-lg)}
 }
 @media (min-width:1400px){body{font-size:17px}.hero-title{font-size:5.2rem}}
+
+/* ===== SEGMENTAÇÕES MAIORES ===== */
+body{padding-bottom:calc(96px + var(--safe-bottom))}
+.nav-tab{gap:6px;padding:14px 2px 12px;min-height:72px;font-size:0.66rem}
+.nav-tab svg{width:24px;height:24px}
+.nav-tab.active::before{width:28px;height:3px}
+.timer-overlay{bottom:calc(88px + var(--safe-bottom))}
+.phase-selector{gap:6px}
+.phase-btn{padding:14px 6px;font-size:0.78rem}
+.phase-btn .phase-num{font-size:1.5rem}
+.week-selector{gap:8px}
+.week-btn{padding:11px 18px;font-size:0.82rem}
+.day-selector{gap:6px}
+.day-btn{padding:8px 2px}
+.day-btn .day-letter{font-size:1.45rem}
+.day-btn .day-name{font-size:0.58rem}
+.tab-group{padding:4px;gap:4px}
+.tab-btn{padding:14px 16px;font-size:0.82rem}
+.toast{bottom:calc(112px + var(--safe-bottom))}
+.bpm-dock{bottom:calc(108px + var(--safe-bottom))}
+/* Botão Baixar app */
+.header-right{display:flex;align-items:center;gap:var(--space-sm);flex-shrink:0}
+.install-btn{display:none;align-items:center;gap:6px;padding:8px 12px;min-height:40px;background:var(--crimson);border:1px solid var(--crimson);border-radius:var(--radius-sm);color:var(--bone);font-family:var(--font-mono);font-size:0.66rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.install-btn.show{display:inline-flex}
+.install-btn svg{width:16px;height:16px}
+.install-btn:active{transform:scale(0.96);background:var(--crimson-dim)}
+@media (max-width:420px){.install-btn span{display:none}.install-btn{padding:8px 10px}}
+@media (min-width:1200px){
+  body{padding-bottom:0}
+  .nav-tab{min-height:0;padding:14px 4px}
+  .nav-tab.active::before{width:3px;height:32px}
+  .timer-overlay{bottom:0}
+  .toast,.bpm-dock{bottom:var(--space-lg)}
+}
 </style>
 </head>
 <body>
@@ -344,7 +386,10 @@ td strong{color:var(--crimson);font-weight:500}
         <span class="brand-sub">Força + Futebol · 16 sem</span>
       </div>
     </div>
-    <div id="statusStrip" class="status-strip">F2 · CONSTRUÇÃO<br><strong>S1</strong> · —</div>
+    <div class="header-right">
+      <button id="installBtn" class="install-btn" aria-label="Baixar app"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>Baixar app</span></button>
+      <div id="statusStrip" class="status-strip">F2 · CONSTRUÇÃO<br><strong>S1</strong> · —</div>
+    </div>
   </div>
 </header>
 
@@ -1675,6 +1720,36 @@ Object.assign(PROTOCOL.exercises, {
     renderRecords();
   }
   init();
+})();
+</script>
+<script>
+/* ===== INSTALAR APP (PWA) ===== */
+(function(){
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", ()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+  }
+  const btn = document.getElementById("installBtn");
+  if(!btn) return;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if(standalone) return;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const toast = (m)=> window.showToast ? window.showToast(m) : alert(m);
+  window.addEventListener("beforeinstallprompt", (e)=>{ e.preventDefault(); deferred = e; btn.classList.add("show"); });
+  if(isIOS) btn.classList.add("show");
+  btn.addEventListener("click", async ()=>{
+    if(deferred){
+      deferred.prompt();
+      const choice = await deferred.userChoice.catch(()=>null);
+      deferred = null;
+      if(choice && choice.outcome === "accepted") btn.classList.remove("show");
+    } else if(isIOS){
+      toast("No Safari: toque em Compartilhar e depois em \"Adicionar à Tela de Início\".");
+    } else {
+      toast("Use o menu do navegador e escolha \"Instalar app\".");
+    }
+  });
+  window.addEventListener("appinstalled", ()=>{ btn.classList.remove("show"); toast("App instalado!"); });
 })();
 </script>
 </body>
